@@ -1,47 +1,70 @@
 import pandas as pd
 
-
 def calculate_demographic_data(print_data=True):
-    # Read data from file
-    df = None
+    # 1. Leer los datos del archivo CSV
+    df = pd.read_csv('adult.data.csv')
 
-    # How many of each race are represented in this dataset? This should be a Pandas series with race names as the index labels.
-    race_count = None
+    # Pregunta 1: ¿Cuántas personas de cada raza están representadas?
+    # value_counts() cuenta las ocurrencias de cada valor único en la columna 'race'
+    race_count = df['race'].value_counts()
 
-    # What is the average age of men?
-    average_age_men = None
+    # Pregunta 2: ¿Cuál es la edad promedio de los hombres?
+    # Filtramos donde 'sex' es 'Male', seleccionamos la columna 'age' y sacamos la media
+    average_age_men = round(df[df['sex'] == 'Male']['age'].mean(), 1)
 
-    # What is the percentage of people who have a Bachelor's degree?
-    percentage_bachelors = None
+    # Pregunta 3: ¿Cuál es el porcentaje de personas que tienen un grado de licenciatura (Bachelors)?
+    total_people = len(df)
+    bachelors_count = len(df[df['education'] == 'Bachelors'])
+    percentage_bachelors = round((bachelors_count / total_people) * 100, 1)
 
-    # What percentage of people with advanced education (`Bachelors`, `Masters`, or `Doctorate`) make more than 50K?
-    # What percentage of people without advanced education make more than 50K?
+    # Pregunta 4 y 5: Educación avanzada vs. no avanzada
+    # Definimos qué es educación avanzada
+    advanced_education = ['Bachelors', 'Masters', 'Doctorate']
+    
+    # Filtramos el DataFrame en dos grupos
+    higher_education = df[df['education'].isin(advanced_education)]
+    lower_education = df[~df['education'].isin(advanced_education)] # El ~ significa "NO" (negación)
 
-    # with and without `Bachelors`, `Masters`, or `Doctorate`
-    higher_education = None
-    lower_education = None
+    # Porcentaje de educación avanzada que gana >50K
+    higher_education_rich = round(
+        (len(higher_education[higher_education['salary'] == '>50K']) / len(higher_education)) * 100, 1
+    )
 
-    # percentage with salary >50K
-    higher_education_rich = None
-    lower_education_rich = None
+    # Porcentaje de educación NO avanzada que gana >50K
+    lower_education_rich = round(
+        (len(lower_education[lower_education['salary'] == '>50K']) / len(lower_education)) * 100, 1
+    )
 
-    # What is the minimum number of hours a person works per week (hours-per-week feature)?
-    min_work_hours = None
+    # Pregunta 6: ¿Cuál es el mínimo número de horas que una persona trabaja por semana?
+    min_work_hours = df['hours-per-week'].min()
 
-    # What percentage of the people who work the minimum number of hours per week have a salary of >50K?
-    num_min_workers = None
+    # Pregunta 7: ¿Qué porcentaje de personas que trabajan el mínimo de horas ganan >50K?
+    # Primero aislamos a los que trabajan el mínimo de horas
+    min_workers = df[df['hours-per-week'] == min_work_hours]
+    # Luego calculamos el porcentaje de esos que ganan >50K
+    rich_percentage = round(
+        (len(min_workers[min_workers['salary'] == '>50K']) / len(min_workers)) * 100, 1
+    )
 
-    rich_percentage = None
+    # Pregunta 8 y 9: ¿Qué país tiene el porcentaje más alto de personas que ganan >50K?
+    # Contamos cuántas personas hay en total por país
+    country_counts = df['native-country'].value_counts()
+    # Contamos cuántas personas RICAS (>50K) hay por país
+    country_rich_counts = df[df['salary'] == '>50K']['native-country'].value_counts()
+    
+    # Calculamos el porcentaje: (ricos por país / total por país) * 100
+    country_percentage = (country_rich_counts / country_counts) * 100
+    
+    # idxmax() nos da la etiqueta (nombre del país) del valor máximo
+    highest_earning_country = country_percentage.idxmax()
+    # max() nos da el valor numérico de ese porcentaje máximo
+    highest_earning_country_percentage = round(country_percentage.max(), 1)
 
-    # What country has the highest percentage of people that earn >50K?
-    highest_earning_country = None
-    highest_earning_country_percentage = None
-
-    # Identify the most popular occupation for those who earn >50K in India.
-    top_IN_occupation = None
+    # Pregunta 10: Identifica la ocupación más popular para quienes ganan >50K en India.
+    # Filtramos por país 'India' y salario '>50K', luego contamos ocupaciones y sacamos la más frecuente
+    top_IN_occupation = df[(df['native-country'] == 'India') & (df['salary'] == '>50K')]['occupation'].value_counts().idxmax()
 
     # DO NOT MODIFY BELOW THIS LINE
-
     if print_data:
         print("Number of each race:\n", race_count) 
         print("Average age of men:", average_age_men)
@@ -63,7 +86,6 @@ def calculate_demographic_data(print_data=True):
         'min_work_hours': min_work_hours,
         'rich_percentage': rich_percentage,
         'highest_earning_country': highest_earning_country,
-        'highest_earning_country_percentage':
-        highest_earning_country_percentage,
+        'highest_earning_country_percentage': highest_earning_country_percentage,
         'top_IN_occupation': top_IN_occupation
     }
